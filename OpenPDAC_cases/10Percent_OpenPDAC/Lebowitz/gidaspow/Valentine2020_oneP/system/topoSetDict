@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    // ----------------------------------------------------------------
+    // 1. Create the set and add the LEFT wall (X = 175)
+    // ----------------------------------------------------------------
+    {
+        name    nozzleBaffle;
+        type    faceSet;
+        action  new;            // Start a new set
+        source  boxToFace;
+        
+        // Box around X=175 (174.9 to 175.1)
+        // Y goes from 74 to 101 (covering the top)
+        box     (174.9 74.0 -15.0) (175.1 101.0 15.0);
+    }
+
+    // ----------------------------------------------------------------
+    // 2. Add the RIGHT wall (X = 225) to the same set
+    // ----------------------------------------------------------------
+    {
+        name    nozzleBaffle;
+        type    faceSet;
+        action  add;            // ADD to the existing set
+        source  boxToFace;
+        
+        // Box around X=225 (224.9 to 225.1)
+        box     (224.9 74.0 -15.0) (225.1 101.0 15.0);
+    }
+
+    // ----------------------------------------------------------------
+    // 3. Convert the faceSet to a faceZone (Standard step)
+    // ----------------------------------------------------------------
+    {
+        name    nozzleBaffle;
+        type    faceZoneSet;
+        action  new;
+        source  setToFaceZone;
+        faceSet nozzleBaffle;
+    }
+);
+
+
+
+
+// actions
+// (
+//     // Action 1: Create faceSet
+//     {
+//         name    nozzleBaffle;
+//         type    faceSet;
+//         action  new;
+//         source  boxToFace;
+//         box     (24.9 74.0 -15.0) (25.1 101.0 15.0);
+//     }
+
+//     // Action 2: Convert to faceZone
+//     {
+//         name    nozzleBaffle;
+//         type    faceZoneSet;
+//         action  new;
+//         // CORRECTED SOURCE TYPE:
+//         source  setToFaceZone;
+//         faceSet nozzleBaffle;
+//     }
+// );
+
+
+// ************************************************************************* //
+

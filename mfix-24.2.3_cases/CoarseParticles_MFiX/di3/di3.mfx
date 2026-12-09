@@ -1,0 +1,280 @@
+!------------------------------------------------
+! Greg Valentine run di3
+! 3 December 2025
+! Fine particles in a monodisperse flow.
+!  Using Lun et al kinetic theory, and 
+!  Princeton frictional stress model.
+! 50m/s, with 0.10 part. fraction inflow, inflow
+!   granular temperature = 0.01 (Breard et al)
+! Cartesian coordinates
+! Bottom uses Johnson & Jackson BC. 
+! Domain is 600 m long, 100 m high.
+! INFLOW FROM TOP BC IS SET BETWEEN X=175m TO X=225m
+!   RATHER THAN ALONG LEFT SIDE.
+!-------------------------------------------------
+
+!-------------------------------------------------
+! RUN CONTROL
+!-------------------------------------------------
+
+RUN_NAME             = 'di3'
+DESCRIPTION          = 'impinging jet w gran temp'
+RUN_TYPE             = 'NEW'
+UNITS                = 'SI' 
+TIME                 = 0.0
+TSTOP                = 6.02
+DT                   = 1.0E-4
+
+SPECIES_EQ           = .FALSE.   .FALSE.   .FALSE.
+
+! Use granular temperature PDE, with Lun et al 
+!  (1984) kinetic theory for collisional stress,
+!  Princeton model (Srivastava & Sundaresan, 2003)
+!  for frictional stress
+
+KT_TYPE        =  'LUN_1984'
+FRICTION_MODEL =  'SRIVASTAVA'
+
+!
+! MONOdisperse version of Gidaspow drag
+!
+DRAG_TYPE            = 'GIDASPOW'
+!
+! Radial distribution function set to Carnahan-Starling
+!
+RDF_TYPE             = 'CARNAHAN_STARLING'
+!
+!
+! Polydisperse packing fraction
+!
+YU_STANDISH          = .FALSE.
+!
+!
+DISCRETIZE(1)        = 7
+DISCRETIZE(2)        = 7
+DISCRETIZE(3)        = 7
+DISCRETIZE(4)        = 7
+DISCRETIZE(5)        = 7
+DISCRETIZE(6)        = 7
+DISCRETIZE(7)        = 7
+DISCRETIZE(8)        = 7
+
+!-------------------------------------------------
+! GEOMETRY
+!-------------------------------------------------
+
+COORDINATES          = 'CARTESIAN'
+XLENGTH              = 600
+IMAX                 = 1200
+
+YLENGTH              = 100
+JMAX                 = 200
+
+NO_K                 = .TRUE.
+
+
+!-------------------------------------------------
+! GAS PHASE
+!-------------------------------------------------
+
+SPECIES_G            = 'AIR'
+
+!-------------------------------------------------
+! SOLIDS PHASE
+!-------------------------------------------------
+
+MMAX                = 1
+SOLIDS_MODEL(1)     = 'TFM'
+!SOLIDS_MODEL(2)     = 'TFM'
+RO_S0(1)            = 2500.0  
+!RO_S0(2)            = 2500.0
+D_P0(1)             = 0.01  
+!D_P0(2)             = 0.01
+C_E                 = 0.5             ! ASSUMPTION
+C_F                 = 0.5             ! ASSUMPTION
+E_W                 = 0.5             ! ASSUMPTION
+PHIP                = 0.0    !SPHERE-SEE J&J PAPER 
+EP_STAR             = 0.36            ! SPHERICAL
+KS_MODEL(1)         = 'NONE'
+!KS_MODEL(2)         = 'NONE'
+C_PS0(1)            = 954.0
+!C_PS0(2)            = 954.0
+! PHI & PHI_W following Breard et al 2019
+PHI                 = 28
+PHI_W               = 12
+
+!-------------------------------------------------
+! INITIAL CONDITIONS
+!-------------------------------------------------
+
+! 1. WHOLE DOMAIN
+
+IC_X_W(1)          = 0.0
+IC_X_E(1)          = 600.0
+IC_Y_S(1)          = 0.0
+IC_Y_N(1)          = 100.0
+
+IC_X_G(1,1)        = 1.0
+IC_EP_G(1)         = 1.0
+IC_T_G(1)          = 293.15
+IC_P_G(1)          = 100000.0
+
+IC_U_G(1)          = 0.0
+IC_V_G(1)          = 0.0
+IC_U_S(1,1)        = 0.0
+IC_V_S(1,1)        = 0.0
+
+
+!-------------------------------------------------
+! BOUNDARY CONDITIONS
+!-------------------------------------------------
+
+! 1. BOTTOM WALL
+
+BC_X_W(1)         = 0.0
+BC_X_E(1)         = 600.0
+BC_Y_S(1)         = 0.0
+BC_Y_N(1)         = 0.0
+
+BC_JJ_PS(1)       = 1
+BC_UW_S(1,1)      = 0
+!BC_UW_S(1,2)      = 0
+BC_VW_S(1,1)      = 0
+!BC_VW_S(1,2)      = 0
+BC_TW_G(1)        = 293.15
+BC_TW_S(1,1)      = 293.15
+!BC_TW_S(1,2)      = 293.15
+
+
+BC_TYPE(1)        = 'NSW'
+
+! 2. RIGHT WALL
+
+BC_X_W(2)         = 600.0
+BC_X_E(2)         = 600.0
+BC_Y_S(2)         = 0.0
+BC_Y_N(2)         = 100.0
+
+BC_JJ_PS(2)        = 1
+BC_UW_S(2,1)       = 0
+BC_VW_S(2,1)       = 0
+!BC_UW_S(2,2)       = 0
+!BC_VW_S(2,2)       = 0
+BC_TW_G(2)         = 293.15
+BC_TW_S(2,1)       = 293.15
+!BC_TW_S(2,2)       = 293.15
+
+BC_TYPE(2)        = 'NO_SLIP_WALL'
+
+! 3. TOP EXIT (LEFT OF INLET)
+
+BC_X_W(3)         = 0.0
+BC_X_E(3)         = 175.0
+BC_Y_S(3)         = 100.0
+BC_Y_N(3)         = 100.0
+
+BC_P_G(3)         = 100000.0
+BC_T_G(3)         = 293.15
+
+BC_TYPE(3)        = 'PO'
+
+! 4. TOP EXIT (RIGHT OF INLET)
+BC_X_W(4)         = 225.0
+BC_X_E(4)         = 600.0
+BC_Y_S(4)         = 100.0
+BC_Y_N(4)         = 100.0
+
+BC_P_G(4)         = 100000.0
+BC_T_G(4)         = 293.15
+
+BC_TYPE(4)        = 'PO'
+
+! 5. MASS INFLOW
+
+BC_X_W(5)         = 175.0
+BC_X_E(5)         = 225.0
+BC_Y_S(5)         = 100.0
+BC_Y_N(5)         = 100.0
+
+BC_X_G(5,1)       = 1.0
+BC_EP_G(5)        = 0.9
+BC_P_G(5)         = 100000.0
+BC_T_G(5)         = 293.15
+BC_U_G(5)         = 0.0
+BC_V_G(5)         = -50.0
+
+BC_EP_S(5,1)      = 0.1
+BC_U_S(5,1)       = 0.0
+BC_V_S(5,1)       = -50.0
+BC_T_S(5,1)       = 293.15
+BC_THETA_M(5,1)   = 0.01
+
+!BC_EP_S(5,2)      = 0.00
+!BC_U_S(5,2)       = 0.0
+!BC_V_S(5,2)       = -50.0
+!BC_T_S(5,2)       = 293.15
+!BC_THETA_M(5,2)   = 0.01
+
+BC_TYPE(5)        = 'MI' 
+
+! 6. NOZZLE (LEFT SIDE)
+
+IS_X_W(6)         = 175.0
+IS_X_E(6)         = 175.0
+IS_Y_S(6)         = 75.0
+IS_Y_N(6)         = 100.0
+
+IS_TYPE(6)        = 'IP'
+
+! 7. NOZZLE (RIGHT SIDE)
+
+IS_X_W(7)         = 225.0
+IS_X_E(7)         = 225.0
+IS_Y_S(7)         = 75.0
+IS_Y_N(7)         = 100.0
+
+IS_TYPE(7)        = 'IP'
+
+!  8.  LEFT WALL
+
+BC_X_W(8)         = 0.0
+BC_X_E(8)         = 0.0
+BC_Y_S(8)         = 0.0
+BC_Y_N(8)         = 100.0
+
+BC_JJ_PS(8)       = 1
+BC_UW_S(8,1)      = 0
+BC_VW_S(8,1)      = 0
+!BC_UW_S(8,2)      = 0
+!BC_VW_S(8,2)      = 0
+BC_TW_G(8)         = 293.15
+BC_TW_S(8,1)       = 293.15
+!BC_TW_S(8,2)       = 293.15
+
+BC_TYPE(8)        = 'NO_SLIP_WALL'
+
+!-------------------------------------------------
+! OUTPUT CONTROL
+!-------------------------------------------------
+
+OUT_DT            = 10.0
+RES_DT            = 0.01
+NLOG              = 25
+FULL_LOG          = .TRUE.
+
+SPX_DT            = 0.1 0.1 0.1 0.1 0.1 100.0 100.0 0.1 100.0
+
+NODESI            = 16
+NODESJ            = 2
+NODESK            = 1
+
+LEQ_SWEEP(1)      = 'ISIS'
+LEQ_SWEEP(2)      = 'ISIS'
+LEQ_SWEEP(3)      = 'ISIS'
+LEQ_SWEEP(4)      = 'ISIS'
+LEQ_SWEEP(5)      = 'ISIS'
+LEQ_SWEEP(6)      = 'ISIS'
+LEQ_SWEEP(7)      = 'ISIS'
+LEQ_SWEEP(8)      = 'ISIS'
+LEQ_SWEEP(9)      = 'ISIS'
+

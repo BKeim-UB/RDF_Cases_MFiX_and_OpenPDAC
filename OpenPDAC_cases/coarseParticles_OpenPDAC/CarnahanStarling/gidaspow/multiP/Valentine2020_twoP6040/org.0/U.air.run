@@ -1,0 +1,110 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  9
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U.air;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    // FIX 1: Allow air to enter from the top
+    top
+    {
+        type            pressureInletOutletVelocity;
+        value           uniform (0 0 0);
+    }
+
+    // FIX 2: Allow air to enter from the sides
+    side
+    {
+      type noSlip;
+      //      type            pressureInletOutletVelocity;
+      //        value           uniform (0 0 0);
+    }
+
+    // Recommendation: Switch to slip to keep the jet straight
+    "(nozzle.*)"
+    {
+        type            slip; 
+    }
+    
+    // ... rest of file (front, back, ground, inlet) ...
+    inlet
+    {
+        type            fixedValue;
+        value           uniform (0 -50 0);
+    }
+    groundAndWall
+    {
+      type noSlip;
+      //        type            fixedValue; // or noSlip
+      //        value           uniform (0 0 0);
+    }
+    front
+    {
+        type            empty;
+    }
+    back
+    {
+        type            empty;
+    }
+}
+
+
+// }boundaryField
+// {
+//     top
+//     {
+//         type            inletOutlet;
+//         inletValue      uniform (0 0 0);
+//         value           uniform (0 0 0);
+// 	//      type            pressureInletOutletVelocity;
+// 	//        phi             phi.air;
+// 	//        value           uniform (0 0 0);
+//     }
+//     "(nozzle.*)"
+//     {
+//         type            noSlip;
+//     }
+//     side
+//     {
+//         type            inletOutlet;
+//         inletValue      uniform (0 0 0);
+//         value           uniform (0 0 0);
+//     }
+//     front
+//     {
+//         type            empty;
+//     }
+//     back
+//     {
+//         type            empty;
+//     }
+//     groundAndWall
+//     {
+//         type            fixedValue;
+//         value           uniform (0 0 0);
+//     }
+
+//     inlet
+//     {
+//         type            fixedValue;
+//         value           uniform (0 -50 0);
+//     }
+// }
+
+
+// ************************************************************************* //

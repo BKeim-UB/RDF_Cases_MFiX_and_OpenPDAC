@@ -1,0 +1,55 @@
+/*--------------------------------*- C++ -*----------------------------------* \
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  4.0                                   |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+// 1. Set the internal field to Atmospheric Pressure (100,000 Pa), NOT 0.
+internalField   uniform 100000;
+
+boundaryField
+{
+    wall
+    {
+        type            fixedFluxPressure;
+        value           uniform 100000; // Match internal field initial guess
+    }
+
+    // 2. Define the Inlet explicitly (Break it out of the group)
+    //    Set this to your Overpressure value (e.g., 1.2 bar or 4 bar)
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 345250; // 120k Pa = Underexpanded jet
+    }
+
+    // 3. Define the Outlets/Sides (Atmospheric)
+    //    Use prghTotalHydrostaticPressure here to handle gravity at boundaries
+    "(top|side|axis)"
+    {
+        type            prghTotalHydrostaticPressure;
+        p0              uniform 100000; // Atmospheric
+        value           uniform 100000;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //

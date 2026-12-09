@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  dev
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      binary;
+    class       volScalarField;
+    location    "0";
+    object      Theta.particles1;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 1e-4;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 0.01;
+    }
+    top
+    {
+        type            inletOutlet;
+        phi             phi.particles1;
+        inletValue      uniform 0.01;
+        value           uniform 0.01;
+    }
+    //    side
+    // {
+      //        type            inletOutlet;
+      //  phi             phi.particles1;
+    // inletValue      uniform 1e-4;
+    //  value           uniform 1e-4;
+    // }
+    "(groundAndWall|side|nozzle.*)"
+    {
+        type            JohnsonJacksonParticleTheta;
+        restitutionCoefficient 0.5;
+        specularityCoefficient 0.01;
+        value           uniform 1e-4;
+    }
+    axis
+    {
+        type            zeroGradient;
+    }
+    front
+    {
+        type            empty;
+    }
+    back
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //

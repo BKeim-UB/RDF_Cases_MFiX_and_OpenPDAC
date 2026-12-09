@@ -1,0 +1,35 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      createZonesDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+
+actions
+(
+    {
+        name    nozzleBaffle;
+        type    faceZoneSet;
+        action  new;
+        source  boxToFace;
+        // Define a thin box centered on x=25, between y=75 and y=100.
+        // This ensures we ONLY capture the vertical wall, not the bottom of the inlet.
+        box     (24.9 75 -10) (25.1 100 10);
+    }
+);
+
+
+
+
+
+// ************************************************************************* //

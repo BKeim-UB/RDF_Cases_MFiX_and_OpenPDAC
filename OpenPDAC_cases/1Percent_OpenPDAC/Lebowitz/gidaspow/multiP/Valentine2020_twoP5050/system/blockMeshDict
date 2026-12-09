@@ -1,0 +1,135 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  10
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+convertToMeters 1;
+
+// X-coordinates:
+// x0 = 0
+// x1 = 175 (Start of inlet region: 200 - 25)
+// x2 = 225 (End of inlet region: 200 + 25)
+// x3 = 600 (End of domain)
+
+vertices
+(
+    // Front Plane (z = -10)
+    (0   0   -10)  // 0
+    (175 0   -10)  // 1
+    (225 0   -10)  // 2
+    (600 0   -10)  // 3
+    (0   100 -10)  // 4
+    (175 100 -10)  // 5
+    (225 100 -10)  // 6
+    (600 100 -10)  // 7
+
+    // Back Plane (z = 10)
+    (0   0   10)   // 8
+    (175 0   10)   // 9
+    (225 0   10)   // 10
+    (600 0   10)   // 11
+    (0   100 10)   // 12
+    (175 100 10)   // 13
+    (225 100 10)   // 14
+    (600 100 10)   // 15
+);
+
+blocks
+(
+    // Block 0: Left Side (0m to 175m)
+    // Resolution: 175 cells in X (1m spacing)
+    hex (0 1 5 4 8 9 13 12) (350 200 1) simpleGrading (1 1 1)
+    // hex (0 1 5 4 8 9 13 12) (175 100 1) simpleGrading (1 1 1)
+
+    // Block 1: Inlet Region (175m to 225m)
+    // Resolution: 50 cells in X (1m spacing)
+    hex (1 2 6 5 9 10 14 13) (100 200 1) simpleGrading (1 1 1)
+    // hex (1 2 6 5 9 10 14 13) (50 100 1) simpleGrading (1 1 1)
+
+    // Block 2: Right Side (225m to 600m)
+    // Resolution: 375 cells in X (1m spacing)
+    hex (2 3 7 6 10 11 15 14) (750 200 1) simpleGrading (1 1 1)
+    // hex (2 3 7 6 10 11 15 14) (375 100 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    // The Inlet: Top of the Middle Block (X=175 to 225)
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (5 13 14 6)
+        );
+    }
+
+    // The Atmosphere: Top of Left and Right Blocks
+    top
+    {
+        type patch;
+        faces
+        (
+            (4 12 13 5)   // Top Left
+            (6 14 15 7)   // Top Right
+        );
+    }
+
+    // Walls: Left side, Right side
+    side
+    {
+        type wall;
+        faces
+        (
+            (0 4 12 8)    // Left Side (X=0)
+            (3 11 15 7)   // Right Side (X=600)
+        );
+    }
+    
+    // Ground: Bottom of all three blocks
+    groundAndWall
+    {
+        type wall;
+        faces
+        (
+            (0 8 9 1)     // Bottom Left
+            (1 9 10 2)    // Bottom Middle
+            (2 10 11 3)   // Bottom Right
+        );
+    }
+
+    // 2D Geometry definitions
+    front
+    {
+        type empty;
+        faces
+        (
+            (0 1 5 4)
+            (1 2 6 5)
+            (2 3 7 6)
+        );
+    }
+
+    back
+    {
+        type empty;
+        faces
+        (
+            (8 12 13 9)
+            (9 13 14 10)
+            (10 14 15 11)
+        );
+    }
+);
+
+// ************************************************************************* //
